@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}Weekly Forecast - {{city_name}}{% endblock title %}
+
+{% block content %}
+<div class="forecast-table">
+    <div class="container">
+        <div class="forecast-container">
+            {% if today_date %}
+            <!-- Current Weather - clickable -->
+            <a href="{% url 'daily_detail' city_name|lower today_date %}" class="today forecast" style="text-decoration: none; color: inherit; cursor: pointer;">
+                <div class="forecast-header">
+                    <div class="day">{{date}}</div>
+                    <div class="date">{% now "l" %}</div>
+                </div>
+                <div class="forecast-content">
+                    <div class="location">{{city_name}}, {{city_country}}</div>
+                    <div class="degree">
+                        <div class="num">{{temp}}<sup>o</sup>C</div>
+                        <div class="forecast-icon">
+                            <img src="http://openweathermap.org/img/wn/{{icon}}@2x.png" alt="" width=90>
+                        </div>
+                    </div>
+                    <span><img style="height: 25px; width: 25px" src="{% static 'images/cloud.png' %}" alt="">{{cloud}}%</span>
+                    <span><img src="{% static 'images/icon-wind.png' %}" alt="">{{wind}}km/h</span>
+                    <span><img src="{% static 'images/icon-compass.png' %}" alt="degree">{{degree}}<sup>o</sup></span>
+                    <span><img style="height: 25px; width: 25px;" src="{% static 'images/hot.png' %}" alt="status">{{status|capfirst}}</span>
+                </div>
+            </a>
+
+            <!-- Weekly Forecast - all days -->
+            {% for day in weekly_forecast %}
+            {% if not forloop.first %}
+            <a href="{% url 'daily_detail' city_name|lower day.date %}" class="forecast" style="text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s;">
+                <div class="forecast-header">
+                    <div class="day">{{day.day_name}}</div>
+                    <div class="date">{{day.date}}</div>
+                </div>
+                <div class="forecast-content">
+                    <div class="forecast-icon">
+                        <img src="http://openweathermap.org/img/wn/{{day.icon}}@2x.png" alt="" width=48>
+                    </div>
+                    <div class="degree">{{day.temp_max}}<sup>o</sup>C</div>
+                    <small>{{day.temp_min}}<sup>o</sup></small>
+                    <div class="forecast-details">
+                        <span title="Humidity">💧 {{day.humidity}}%</span>
+                        <span title="Wind">💨 {{day.wind_speed}}km/h</span>
+                    </div>
+                </div>
+            </a>
+            {% endif %}
+            {% endfor %}
+            {% else %}
+            <!-- Error state - city not found -->
+            <div class="today forecast">
+                <div class="forecast-content">
+                    <div class="location">{{city_name}}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

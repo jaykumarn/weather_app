@@ -8,11 +8,13 @@
 <div class="forecast-table">
     <div class="container">
         <div class="forecast-container">
-            <div class="today forecast">
+            {% if today_date %}
+            <!-- Today's weather - clickable -->
+            <a href="{% url 'daily_detail' city_name|lower today_date %}" class="today forecast" style="text-decoration: none; color: inherit; cursor: pointer;">
                 <div class="forecast-header">
                     <div class="day">{{date}}</div>
                     <div class="date">{% now "l" %}</div>
-                </div> <!-- .forecast-header -->
+                </div>
                 <div class="forecast-content">
                     <div class="location">{{city_name}},{{city_country}}</div>
                     <div class="degree">
@@ -28,79 +30,34 @@
                     <span><img style="height: 25px; width: 25px;" src="{%static 'images/hot.png' %}"
                             alt="status">{{status|capfirst }}</span>
                 </div>
-            </div>
-            <div class="forecast">
+            </a>
+
+            <!-- Dynamic weekly forecast - all remaining days -->
+            {% for day in weekly_forecast %}
+            {% if not forloop.first %}
+            <a href="{% url 'daily_detail' city_name|lower day.date %}" class="forecast" style="text-decoration: none; color: inherit; cursor: pointer;">
                 <div class="forecast-header">
-                    <div class="day">{{date1}}</div>
-                </div> <!-- .forecast-header -->
+                    <div class="day">{{day.day_name}}</div>
+                    <div class="date">{{day.date}}</div>
+                </div>
                 <div class="forecast-content">
                     <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon1}}@2x.png" alt="" width=48>
+                        <img src="http://openweathermap.org/img/wn/{{day.icon}}@2x.png" alt="" width=48>
                     </div>
-                    <div class="degree">{{temp_max1}}<sup>o</sup>C</div>
-                    <small>{{temp_min1}}<sup>o</sup></small>
+                    <div class="degree">{{day.temp_max}}<sup>o</sup>C</div>
+                    <small>{{day.temp_min}}<sup>o</sup></small>
                 </div>
-            </div>
-            <div class="forecast">
-                <div class="forecast-header">
-                    <div class="day">{{date2}}</div>
-                </div> <!-- .forecast-header -->
+            </a>
+            {% endif %}
+            {% endfor %}
+            {% else %}
+            <!-- Error state or city not found -->
+            <div class="today forecast">
                 <div class="forecast-content">
-                    <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon2}}@2x.png" alt="" width=48>
-                    </div>
-                    <div class="degree">{{temp_max2}}<sup>o</sup>C</div>
-                    <small>{{temp_min2}}<sup>o</sup></small>
+                    <div class="location">{{city_name}}</div>
                 </div>
             </div>
-            <div class="forecast">
-                <div class="forecast-header">
-                    <div class="day">{{date3}}</div>
-                </div> <!-- .forecast-header -->
-                <div class="forecast-content">
-                    <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon3}}@2x.png" alt="" width=48>
-                    </div>
-                    <div class="degree">{{temp_max3}}<sup>o</sup>C</div>
-                    <small>{{temp_min3}}<sup>o</sup></small>
-                </div>
-            </div>
-            <div class="forecast">
-                <div class="forecast-header">
-                    <div class="day">{{date4}}</div>
-                </div> <!-- .forecast-header -->
-                <div class="forecast-content">
-                    <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon4}}@2x.png" alt="" width=48>
-                    </div>
-                    <div class="degree">{{temp_max4}}<sup>o</sup>C</div>
-                    <small>{{temp_min4}}<sup>o</sup></small>
-                </div>
-            </div>
-            <div class="forecast">
-                <div class="forecast-header">
-                    <div class="day">{{date5}}</div>
-                </div> <!-- .forecast-header -->
-                <div class="forecast-content">
-                    <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon5}}@2x.png" alt="" width=48>
-                    </div>
-                    <div class="degree">{{temp_max5}}<sup>o</sup>C</div>
-                    <small>{{temp_min5}}<sup>o</sup></small>
-                </div>
-            </div>
-            <div class="forecast">
-                <div class="forecast-header">
-                    <div class="day">{{date6}}</div>
-                </div> <!-- .forecast-header -->
-                <div class="forecast-content">
-                    <div class="forecast-icon">
-                        <img src="http://openweathermap.org/img/wn/{{icon6}}@2x.png" alt="" width=48>
-                    </div>
-                    <div class="degree">{{temp_max6}}<sup>o</sup>C</div>
-                    <small>{{temp_min6}}<sup>o</sup></small>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </div>
 </div>
